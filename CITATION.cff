@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Se usar estes dados ou códigos, cite a dissertação conforme abaixo."
+title: "Crescimento Econômico e Variáveis ESG: Uma Análise Comparativa entre Países da OCDE e Não-OCDE (dados e códigos)"
+type: dataset
+authors:
+  - family-names: Rodrigues
+    given-names: Kleide Melo
+    affiliation: "Universidade Católica de Brasília"
+date-released: 2026-12-06
+license: MIT
+keywords:
+  - crescimento econômico
+  - ESG
+  - regressão de Barro
+  - OCDE
+  - dados em painel
+preferred-citation:
+  type: thesis
+  title: "Crescimento Econômico e Variáveis ESG: Uma Análise Comparativa entre Países da OCDE e Não-OCDE"
+  authors:
+    - family-names: Rodrigues
+      given-names: Kleide Melo
+  thesis-type: "Dissertação (Mestrado em Economia de Empresas)"
+  institution:
+    name: "Universidade Católica de Brasília"
+    city: Brasília
+  year: 2026
