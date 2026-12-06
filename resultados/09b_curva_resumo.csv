@@ -1,0 +1,13 @@
+pilar,estimador,especificacoes,positivas_sig,negativas_sig,mediana_efeito
+Ambiental,Barro (OLS),96,41,24,0.31279480454842357
+Ambiental,Barro + regiões,96,24,21,0.2786023824121716
+Ambiental,FE two-way 5 anos,96,0,0,-0.01676895868956635
+Ambiental,SYS-GMM 5 anos,96,1,0,0.18435362287366552
+Governança,Barro (OLS),96,0,0,0.05921773990431102
+Governança,Barro + regiões,96,0,0,0.20425917874169536
+Governança,FE two-way 5 anos,96,0,0,0.02117529532517899
+Governança,SYS-GMM 5 anos,96,0,0,-0.19824213999723878
+Social,Barro (OLS),96,78,0,0.6278368351400097
+Social,Barro + regiões,96,4,0,0.1869337239704264
+Social,FE two-way 5 anos,96,0,0,0.05996838698226071
+Social,SYS-GMM 5 anos,96,22,0,1.5750776869081673

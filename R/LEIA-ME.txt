@@ -1,0 +1,80 @@
+ESTIMAÇÕES EM R — Crescimento Econômico e Variáveis ESG (UCB)
+Kleide Melo Rodrigues · base v4: 127 países, 2000–2019
+=====================================================================
+
+COMO USAR
+1. Baixe o repositório (botão verde "Code" > "Download ZIP" no GitHub) e descompacte.
+2. Abra o RStudio e defina como pasta de trabalho a pasta R do repositório:
+   Session > Set Working Directory > Choose Directory... > escolha a pasta R.
+   (Ou abra o 01_carregar_dados.R e use Session > Set Working Directory > To Source File Location.)
+   Os scripts leem os dados em ../dados e gravam os resultados em ../resultados.
+3. Rode UMA vez o 00_instalar_pacotes.R.
+4. Rode o rodar_tudo.R (todos os scripts em sequência, 5 a 15 minutos)
+   ou rode cada script separadamente, na ordem numérica. Cada um carrega os dados sozinho.
+5. Os resultados saem na pasta "resultados" do repositório (tabelas em CSV, que abrem no Excel, e o gráfico em PNG).
+   Também aparecem no console.
+
+DADOS (pasta "dados" do repositório)
+  painel_5anos_gmm.csv     médias de cinco anos não sobrepostas (2000–04 … 2015–19 = t 3 a 6),
+                           mais as linhas auxiliares t = 1 (ln y em 1994) e t = 2 (ln y em 1999),
+                           usadas só como defasagens no GMM.
+  cross_section_barro.csv  127 países: crescimento médio 2000–2019 e valores iniciais.
+  painel_anual_v4.csv      painel anual 2000–2022 (script 11).
+  referencia_python.csv    coeficientes estimados em Python, para conferência (script 12).
+Para trocar a base, substitua os CSV mantendo os mesmos nomes de colunas.
+
+SCRIPTS
+  00  instalar pacotes (plm, sandwich, lmtest, car, ggplot2, dplyr, readr, tidyr)
+  01  carregar dados e funções auxiliares (chamado por todos os outros)
+  02  diagnósticos: descritivas por grupo, teste CD de Pesaran, VIF, variância within, correlações
+  03  regressão de Barro (modelo central): só controles; com ESG; com regiões; × OCDE;
+      descritivas da cross-section (Tabela 5.1) e teste conjunto do bloco ESG com R² parcial
+  04  painel de cinco anos: POLS e efeito fixo two-way (e os limites de ρ para o GMM)
+  05  DIF-GMM e SYS-GMM (two-step, Windmeijer, colapsado), variantes de instrumentos, teste de limites
+  06  assimetrias no SYS-GMM: × OCDE em 2000, × renda (Banco Mundial FY1999), × GE inicial
+  07  canal do investimento
+  08  robustez do SYS-GMM: proxies alternativas, sem países pequenos, com IED, amostra de 29 países
+  09  curva de especificação (384 especificações por pilar) + gráfico
+  10  magnitudes e intervalos de confiança (o que os dados descartam)
+  11  painel anual: CIPS, CD, FE com regressores defasados (Driscoll-Kraay e cluster), CCEP e CCEMG
+  12  comparação dos coeficientes do R com os do Python
+  13  teste de cointegração de Westerlund (2007), Gt e Pt, com valores críticos simulados
+      (painel anual 2000–2019, 127 países; 1000 réplicas, cerca de 30 a 60 segundos)
+  14  Figura 5.1 da dissertação (curva de especificação, versão para impressão); usa a saída do 09
+  funcao_gmm.R  função de estimação GMM usada pelos scripts 05, 06, 08, 09 e 10
+
+LEITURA DOS COEFICIENTES
+- Regressão de Barro: p.p. de crescimento médio anual por unidade do regressor.
+- Painel de cinco anos (forma em nível): as tabelas salvas trazem também a escala de crescimento
+  (colunas coef_escala e ep_escala = coeficiente × 20, porque 20 = 100/5 anos). ρ não é convertido.
+- Coluna "texto": coeficiente na escala de crescimento, estrelas (*** 1%, ** 5%, * 10%) e erro-padrão.
+
+O QUE COINCIDE E O QUE DIFERE DO PYTHON (validado em R 4.3.3 / plm 2.6.3)
+- Barro e POLS: coeficientes e erros-padrão idênticos. Os p-valores do Barro diferem na 3ª casa
+  porque o R usa a distribuição t e o Python usou a normal.
+- FE two-way: coeficientes idênticos. Os erros-padrão cluster ficam cerca de 14% menores no R,
+  que (como o Stata) não desconta os efeitos fixos absorvidos na correção de graus de liberdade.
+  O "R² within" também é definido de outra forma pelo plm. Nenhuma conclusão muda.
+- GMM: o plm::pgmm usa os instrumentos "normais" (controles e dummies de período) em colunas
+  separadas nas equações em diferença e em nível; o pydynpd (e o xtabond2, por padrão) os empilha.
+  Por isso há 24 instrumentos no R e 21 no Python, e os coeficientes diferem um pouco
+  (ex.: ρ = 0,864 no R e 0,873 no Python). O diagnóstico é o mesmo: o teste de Hansen rejeita
+  a validade dos instrumentos e o AR(2) fica no limite. No pgmm two-step, o teste que aparece
+  como "Sargan" é o J de Hansen.
+- Curva de especificação: Barro, Barro + regiões e FE dão exatamente as mesmas contagens; no
+  SYS-GMM o pilar social tem 22 especificações significativas no R e 15 no Python (mesma convenção
+  de instrumentos). A governança tem 0 de 384 nos dois.
+- CIPS (script 11): o plm usa os valores críticos tabulados de Pesaran (2007); os p-valores
+  aparecem truncados em 0,01 e 0,10 ("0,10" significa p ≥ 0,10).
+
+LIMITAÇÕES DO PACOTE
+- O teste de Westerlund (2007) não existe no plm; o script 13 traz uma implementação própria,
+  conferida com a do Python (Gt = −1,370 e Pt = −16,831 nos dois). Os p-valores podem diferir
+  na 2ª casa porque a simulação usa outro gerador de números aleatórios. Com T = 20 e quatro
+  regressores, cada regressão por país tem 15 parâmetros para 18 observações: o tamanho do
+  teste está correto (a simulação reproduz esse desenho), mas o poder é baixo.
+- A linha auxiliar de 1994 (t = 1) é retirada no R: com ela, o pgmm encontra uma matriz singular.
+
+ACENTOS
+Os arquivos estão em UTF-8. No R 4.2 ou superior (Windows, Mac, Linux) os acentos aparecem
+normalmente. Se aparecerem caracteres estranhos no RStudio: File > Reopen with Encoding > UTF-8.
